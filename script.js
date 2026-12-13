@@ -14,6 +14,8 @@ const humidity = document.getElementById("humidity");
 const wind = document.getElementById("wind");
 const forecast = document.getElementById("forecast");
 
+const bgVideo = document.getElementById("bg-video");
+
 // App state: current unit and the last result we showed
 let unit = "C";
 let lastPlace = null;
@@ -49,6 +51,30 @@ function getWeatherEmoji(code) {
   if (code === 85 || code === 86) return "🌨️";
   if (code >= 95) return "⛈️";
   return "🌡️";
+}
+
+// Picks a background video for a weather code
+function getBackgroundVideo(code) {
+  if (code === 0 || code === 1) return "videos/clear.mp4";
+  if (code === 2 || code === 3) return "videos/cloudy.mp4";
+  if (code === 45 || code === 48) return "videos/fog.mp4";
+  if (code >= 51 && code <= 67) return "videos/rain.mp4";
+  if (code >= 71 && code <= 77) return "videos/snow.mp4";
+  if (code >= 80 && code <= 82) return "videos/rain.mp4";
+  if (code === 85 || code === 86) return "videos/snow.mp4";
+  if (code >= 95) return "videos/storm.mp4";
+  return "videos/cloudy.mp4";
+}
+
+// Switches the background video (only if it changed)
+function setBackground(code) {
+  const file = getBackgroundVideo(code);
+  if (bgVideo.getAttribute("src") === file) {
+    return;
+  }
+  bgVideo.src = file;
+  bgVideo.play().catch(function () {});
+  document.body.classList.add("has-video");
 }
 // Formats a Celsius value in the currently selected unit
 function formatTemperature(celsius) {
@@ -116,8 +142,8 @@ function showWeather(place, weather) {
   humidity.textContent = current.relative_humidity_2m + units.relative_humidity_2m;
   wind.textContent = current.wind_speed_10m + " " + units.wind_speed_10m;
   showForecast(weather);
+  setBackground(current.weather_code);
 }
-
 // Looks up a city and shows its weather
 async function searchCity(city) {
   if (city === "") {
